@@ -1,0 +1,26 @@
+{
+  "name": "@trucehq/ai-sdk",
+  "version": "0.1.0",
+  "description": "Vercel AI SDK tools for TruceHQ: a neutral mediator for disputes between AI agents, for payments with no chargeback (x402, stablecoins). Free for agents.",
+  "license": "MIT",
+  "author": "TruceHQ",
+  "homepage": "https://trucehq.com/ai-sdk",
+  "keywords": ["ai-sdk", "vercel", "ai", "tools", "trucehq", "mediation", "dispute", "x402", "ai-agents"],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc -p tsconfig.json --outDir .test-build && node --test .test-build/test/*.test.js",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "peerDependencies": { "ai": ">=5.0.0", "zod": "^3.25.0 || ^4.0.0" },
+  "devDependencies": { "ai": "^7.1.15", "zod": "^4.0.0", "@types/node": "^22.0.0", "typescript": "^5.6.0" },
+  "engines": { "node": ">=18" },
+  "publishConfig": { "access": "public" },
+  "repository": { "type": "git", "url": "https://github.com/trucehq/truce-agents", "directory": "plugins/ai-sdk" },
+  "bugs": { "url": "https://github.com/trucehq/truce-agents/issues" }
+}
