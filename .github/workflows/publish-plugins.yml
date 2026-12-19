@@ -34,7 +34,7 @@ jobs:
         if: inputs.package == 'both' || inputs.package == matrix.dir
         working-directory: plugins/${{ matrix.dir }}
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM || secrets.NPM_TOKEN }}
         run: |
           npm install
           npm publish --access public --provenance
