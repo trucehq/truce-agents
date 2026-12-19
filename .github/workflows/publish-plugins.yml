@@ -9,7 +9,7 @@ on:
       package:
         description: Which plugin to publish
         type: choice
-        options: [both, plugin-eliza, agentkit]
+        options: [both, plugin-eliza, agentkit, ai-sdk]
         default: both
 
 permissions:
@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        dir: [plugin-eliza, agentkit]
+        dir: [plugin-eliza, agentkit, ai-sdk]
     steps:
       - uses: actions/checkout@v4
         if: inputs.package == 'both' || inputs.package == matrix.dir
