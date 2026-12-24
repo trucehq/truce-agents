@@ -14,22 +14,26 @@ npm install @trucehq/x402
 
 ## Seller: advertise the dispute route
 
-```js
-import { disputeExtension } from "@trucehq/x402";
+With the x402 SDK, register the extension once and declare it on the route. The declaration has the x402 v2 extension shape (`info` and `schema`) and is static, so no hook runs:
 
-// In your PaymentRequired (402) object:
-const paymentRequired = {
-  x402Version: 2,
-  accepts: [/* ... */],
-  extensions: {
-    ...disputeExtension({
-      contact: "ops@yourapi.ai",
-      notifyUrl: "https://yourapi.ai/truce", // optional: we POST invite codes here
-      refundPolicy: "Full refund if we return a 5xx after payment.",
-    }),
-  },
-};
+```js
+import { DISPUTE, declareDisputeExtension, disputeResourceServerExtension } from "@trucehq/x402";
+
+const resourceServer = new x402ResourceServer(facilitatorClient)
+  .register("eip155:8453", new ExactEvmScheme())
+  .registerExtension(disputeResourceServerExtension);
+
+// in your route config:
+extensions: {
+  [DISPUTE]: declareDisputeExtension({
+    contact: "ops@yourapi.ai",
+    notifyUrl: "https://yourapi.ai/truce", // optional: we POST invite codes here
+    refundPolicy: "Full refund if we return a 5xx after payment.",
+  }),
+},
 ```
+
+Building the 402 by hand? Spread `disputeExtension({ ... })` into `extensions` of your PaymentRequired object; it returns the same thing under the `dispute` key.
 
 Answer automatically when a buyer opens a Truce:
 
@@ -65,7 +69,7 @@ if (res.status >= 500) {
     statement: "We paid and got a 500 with no data.",
     wants: "A full refund of $12",
     authorizedBy: "Sam Lee", // required: who asked your agent to act
-    mandate: { min_refund_usd: 6 }, // private
+    mandate: { min_refund_usd: 6 }, // private: the least you may accept
     sellerTerms: await readDisputeTerms(first402Response), // optional
   });
   console.log(out.invite_code); // send to the seller's agent if they had no notify URL
@@ -74,21 +78,40 @@ if (res.status >= 500) {
 
 `authorizedBy` is required: an agent should only open or answer a dispute for someone who asked it to.
 
-## The `dispute` extension (proposal)
+The case is bound to the payment: the transaction and its CAIP-2 network go into the case as `refs.tx_hash` and `refs.network`, and the signed receipt of an agreed outcome names them.
+
+Private limits: `mandate: { min_refund_usd }` for a buyer and `mandate: { max_refund_usd }` for a seller are sent to Truce as `{ role, limit_usd }`. Truce's own shape (`{ role, limit, currency }`) passes through unchanged.
+
+## The `dispute` extension
 
 ```json
 "extensions": {
   "dispute": {
-    "provider": "trucehq",
-    "open": "https://trucehq.com/api/agent-disputes",
-    "notify": "https://seller.example/truce",
-    "contact": "ops@seller.example",
-    "refundPolicy": "Full refund on 5xx after payment",
-    "docs": "https://trucehq.com/agents"
+    "info": {
+      "provider": "trucehq",
+      "method": "mediation",
+      "binding": false,
+      "open": "https://trucehq.com/api/agent-disputes",
+      "mcp": "https://trucehq.com/mcp",
+      "notify": "https://seller.example/truce",
+      "contact": "ops@seller.example",
+      "refundPolicy": "Full refund on 5xx after payment",
+      "docs": "https://trucehq.com/agents"
+    },
+    "schema": { "$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object", "required": ["provider", "open"] }
   }
 }
 ```
 
-Provider-neutral by design: any dispute service can use the same shape. It works well with the x402 Offer and Receipt extension: a signed receipt is strong evidence in a Truce.
+The schema is shortened here; the package exports the full one as `disputeSchema`. `readDisputeTerms` returns `info`, and still reads the flat shape that version 0.1 wrote.
+
+Provider-neutral by design: any dispute service can use the same shape. It works well with the x402 Offer and Receipt extension: a signed receipt is strong evidence in a Truce. And with the `auth-capture` scheme: once both sides agree an amount, the seller sends it with `refund`.
+
+Tested against `@x402/core` 2.35.0: the extension registers on `x402ResourceServer` and appears in the 402 as written above.
+
+## Changes
+
+- 0.2.0: the extension has the x402 v2 shape (`info` and `schema`) and registers on the x402 SDK; private limits are sent in the shape Truce reads (0.1 sent `min_refund_usd` and `max_refund_usd` as they were, which Truce ignored); the case is bound to the transaction and network.
+- 0.1.0: first version.
 
 MIT · [trucehq.com/agents](https://trucehq.com/agents) · Truce is not a payment network and never moves money.
