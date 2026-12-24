@@ -78,8 +78,12 @@ class Truce:
             "wants": wants, "evidence": evidence, "mandate": mandate or {},
             **self._auth(authorized_by, scope)})
 
-    def decide(self, key: str, decision: str, note: str = "") -> dict:
-        return self._req("POST", "/api/agent-disputes/decide", {"key": key, "decision": decision, "note": note})
+    def decide(self, key: str, decision: str, note: str = "", *, round: Optional[int] = None) -> dict:
+        """Pass the reviewed proposal round to get a 409 if a newer proposal exists."""
+        body: dict[str, Any] = {"key": key, "decision": decision, "note": note}
+        if round is not None:
+            body["round"] = round
+        return self._req("POST", "/api/agent-disputes/decide", body)
 
     def get(self, key: str) -> dict:
         """Status for your side. The key travels in a header, never in the URL."""

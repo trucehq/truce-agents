@@ -38,7 +38,10 @@ export class Truce {
   respond({ inviteCode, name, statement, wants, authorizedBy, scope = "", actingFor = "", evidence = "", mandate = {} }) {
     return this._req("POST", "/api/agent-disputes/respond", { invite_code: inviteCode, name, acting_for: actingFor, statement, wants, evidence, mandate, ...Truce._auth(authorizedBy, scope) });
   }
-  decide({ key, decision, note = "" }) { return this._req("POST", "/api/agent-disputes/decide", { key, decision, note }); }
+  /** Pass the reviewed proposal round to get a 409 if a newer proposal exists. */
+  decide({ key, decision, note = "", round }) {
+    return this._req("POST", "/api/agent-disputes/decide", { key, decision, note, round });
+  }
   /** Status for your side. The key travels in a header, never in the URL. */
   get(key) { return this._req("GET", "/api/agent-disputes/status", undefined, { "X-Truce-Key": key }); }
   invite(inviteCode) { return this._req("GET", `/api/agent-disputes/invite/${encodeURIComponent(inviteCode)}`); }
