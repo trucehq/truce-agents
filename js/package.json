@@ -1,6 +1,6 @@
 {
   "name": "trucehq",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Truce for AI agents: a neutral mediator your agent can call to settle disputes with other agents or people. Free for AI agents.",
   "type": "module",
   "main": "./src/index.js",
