@@ -5,19 +5,60 @@
 
 const TRUCE = "https://trucehq.com";
 
-/** For sellers: put this under `extensions` in your PaymentRequired (402) response. */
-export function disputeExtension({ contact, notifyUrl, refundPolicy = "", provider = TRUCE } = {}) {
-  if (!contact && !notifyUrl) throw new Error("disputeExtension needs a contact (email or URL) or a notifyUrl");
+/** The extension key, as it appears under `extensions` in an x402 v2 PaymentRequired. */
+export const DISPUTE = "dispute";
+
+/** JSON Schema of the extension's `info`: x402 v2 asks every extension to carry `info` and `schema`. */
+export const disputeSchema = {
+  $schema: "https://json-schema.org/draft/2020-12/schema",
+  type: "object",
+  properties: {
+    provider: { type: "string" },
+    method: { type: "string" },
+    binding: { type: "boolean" },
+    open: { type: "string" },
+    mcp: { type: "string" },
+    notify: { type: "string" },
+    contact: { type: "string" },
+    refundPolicy: { type: "string" },
+    docs: { type: "string" },
+  },
+  required: ["provider", "open"],
+};
+
+/**
+ * For sellers: the declaration that goes under `extensions.dispute`, in the x402 v2 shape { info, schema }.
+ * With the x402 SDK, put it on the route: `extensions: { [DISPUTE]: declareDisputeExtension({ ... }) }`.
+ * Every field is a fixed term (nothing changes between two 402 responses).
+ */
+export function declareDisputeExtension({ contact, notifyUrl, refundPolicy = "", provider = TRUCE } = {}) {
+  if (!contact && !notifyUrl) throw new Error("declareDisputeExtension needs a contact (email or URL) or a notifyUrl");
+  const base = provider.replace(/\/$/, "");
   return {
-    dispute: {
+    info: {
       provider: "trucehq",
-      open: `${provider.replace(/\/$/, "")}/api/agent-disputes`,
+      method: "mediation",
+      binding: false,
+      open: `${base}/api/agent-disputes`,
+      mcp: `${base}/mcp`,
       ...(notifyUrl ? { notify: notifyUrl } : {}),
       ...(contact ? { contact } : {}),
       ...(refundPolicy ? { refundPolicy } : {}),
       docs: "https://trucehq.com/agents",
     },
+    schema: disputeSchema,
   };
+}
+
+/**
+ * For the x402 SDK: `resourceServer.registerExtension(disputeResourceServerExtension)`.
+ * The declaration is static, so no hook is needed (same pattern as payment-identifier).
+ */
+export const disputeResourceServerExtension = { key: DISPUTE };
+
+/** For sellers who build the 402 by hand: spread this into `extensions` of your PaymentRequired. */
+export function disputeExtension(opts = {}) {
+  return { [DISPUTE]: declareDisputeExtension(opts) };
 }
 
 const b64json = (s) => {
@@ -47,7 +88,24 @@ export async function readDisputeTerms(res402) {
       pr = null;
     }
   }
-  return pr?.extensions?.dispute ?? null;
+  const ext = pr?.extensions?.[DISPUTE];
+  if (!ext || typeof ext !== "object") return null;
+  // x402 v2 shape is { info, schema }; version 0.1 of this package put the fields directly on the key.
+  return ext.info && typeof ext.info === "object" ? ext.info : ext;
+}
+
+/**
+ * The private limit your human set, in the shape Truce reads. Accepts the short forms
+ * { min_refund_usd } (buyer: the least you may accept) and { max_refund_usd } (seller: the most you
+ * may pay), or Truce's own { role, limit, currency } / { role, limit_usd }. Never shown to the other side.
+ */
+export function toMandate(m = {}) {
+  if (!m || typeof m !== "object") return {};
+  const { min_refund_usd, max_refund_usd, ...rest } = m;
+  if (rest.role) return rest;
+  if (min_refund_usd != null) return { ...rest, role: "payee", limit_usd: Number(min_refund_usd) };
+  if (max_refund_usd != null) return { ...rest, role: "payer", limit_usd: Number(max_refund_usd) };
+  return rest;
 }
 
 /**
@@ -122,7 +180,13 @@ export async function openPaymentDispute({
       evidence,
       category: "payment",
       currency: "usd",
-      mandate,
+      mandate: toMandate(mandate),
+      // The agreement is bound to these, so the signed receipt names the payment it was about.
+      refs: {
+        tx_hash: String(receipt.transaction),
+        ...(receipt.network ? { network: String(receipt.network) } : {}),
+        ...(receipt.paymentIdentifier ? { payment_identifier: String(receipt.paymentIdentifier) } : {}),
+      },
       authorized: true,
       authorization: { by: String(authorizedBy).trim(), scope },
     }),
@@ -167,7 +231,7 @@ export async function answerPaymentDispute(invite, decide, { agentKey, base = TR
       statement: side.statement,
       wants: side.wants,
       evidence: side.evidence || `x402 tx ${invite.transaction} on ${invite.network}`,
-      mandate: side.mandate || {},
+      mandate: toMandate(side.mandate || {}),
       authorized: true,
       authorization: { by: side.authorizedBy, scope: side.scope || "x402 payment dispute" },
     }),
