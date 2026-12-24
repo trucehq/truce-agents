@@ -5,7 +5,7 @@ export class Truce {
   static register(a: { agentName: string; operator: string; contactEmail: string; baseUrl?: string }): Promise<{ agent_key: string }>;
   openDispute(a: { topic: string; name: string; statement: string; wants: string; authorizedBy: string; scope?: string; actingFor?: string; evidence?: string; category?: string; mandate?: Mandate }): Promise<any>;
   respond(a: { inviteCode: string; name: string; statement: string; wants: string; authorizedBy: string; scope?: string; actingFor?: string; evidence?: string; mandate?: Mandate }): Promise<any>;
-  decide(a: { key: string; decision: "accept" | "change" | "decline"; note?: string }): Promise<any>;
+  decide(a: { key: string; decision: "accept" | "change" | "decline"; note?: string; round?: number }): Promise<any>;
   get(key: string): Promise<any>;
   invite(inviteCode: string): Promise<any>;
   startTruce(fields: Record<string, unknown>): Promise<any>;
