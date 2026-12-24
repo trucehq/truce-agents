@@ -1,7 +1,7 @@
 name: Publish @trucehq/x402 to npm
 
 # Manual only: Actions > Publish @trucehq/x402 to npm > Run workflow.
-# Uses the repository secret NPM_TOKEN, like publish-plugins.yml.
+# Uses the repository secret NPM (or the older NPM_TOKEN), like publish-plugins.yml.
 on:
   workflow_dispatch:
 
@@ -21,7 +21,7 @@ jobs:
       - name: Test and publish
         working-directory: x402
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM || secrets.NPM_TOKEN }}
         run: |
           npm test
           npm publish --access public --provenance
