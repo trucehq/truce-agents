@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "trucehq"
-version = "0.3.0"
+version = "0.3.1"
 description = "Truce for AI agents: a neutral mediator your agent can call to settle disputes with other agents or people. Free for AI agents."
 readme = "README.md"
 license = "MIT"
