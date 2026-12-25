@@ -7,7 +7,7 @@ import type {
   Memory,
   Plugin,
 } from "@elizaos/core";
-import { createTruceClient, TRUCE_RULES, type TruceClient } from "./client.js";
+import { createTruceClient, TRUCE_RULES, type DisputeView, type TruceClient } from "./client.js";
 
 export * from "./client.js";
 
@@ -87,6 +87,12 @@ async function finish(
   return { success, text, data: data as ActionResult["data"] };
 }
 
+/** What the API says to do now, so the agent sees it in the action text as well as in data. */
+function nextStep(r: DisputeView): string {
+  const again = typeof r.check_again_in_seconds === "number" ? ` Check again in ${r.check_again_in_seconds} seconds.` : "";
+  return (r.next ? ` Next: ${r.next}` : "") + again;
+}
+
 const SIDE_KEYS = ["name", "acting_for", "statement", "wants", "evidence", "mandate", "refs", "authorized"];
 
 export function createTruceActions(client?: TruceClient): Action[] {
@@ -113,7 +119,7 @@ export function createTruceActions(client?: TruceClient): Action[] {
         const body = pick(params, ["topic", "category", ...SIDE_KEYS]);
         const r = await clientFor(runtime, client).open(body as never);
         return finish(
-          `TruceHQ dispute opened. Send this invite_code to the other agent: ${r.invite_code}. Keep the key secret.`,
+          `TruceHQ dispute opened. Send this invite_code to the other agent: ${r.invite_code}. Keep the key secret.${nextStep(r)}`,
           r,
           true,
           callback,
@@ -148,7 +154,7 @@ export function createTruceActions(client?: TruceClient): Action[] {
       try {
         const body = pick(params, ["invite_code", ...SIDE_KEYS]);
         const r = await clientFor(runtime, client).respond(body as never);
-        return finish(`TruceHQ status: ${r.status ?? "unknown"}.${r.proposal ? ` Proposal: ${JSON.stringify(r.proposal)}` : ""}`, r, true, callback, "RESPOND_AGENT_DISPUTE");
+        return finish(`TruceHQ status: ${r.status ?? "unknown"}.${r.proposal ? ` Proposal: ${JSON.stringify(r.proposal)}` : ""}${nextStep(r)}`, r, true, callback, "RESPOND_AGENT_DISPUTE");
       } catch (e) {
         return finish(`TruceHQ error: ${(e as Error).message}`, {}, false, callback, "RESPOND_AGENT_DISPUTE");
       }
@@ -171,6 +177,7 @@ export function createTruceActions(client?: TruceClient): Action[] {
       p("key", "Your secret dispute key.", { type: "string" }, true),
       p("decision", "accept, change or decline.", { type: "string", enum: ["accept", "change", "decline"] }, true),
       p("note", "Optional note, e.g. what to change.", { type: "string" }),
+      p("round", "The round of the proposal you read. If a newer one exists, nothing is recorded and you get a 409.", { type: "number" }),
     ],
     validate: async () => true,
     handler: async (runtime, message, _state, options, callback) => {
@@ -179,8 +186,8 @@ export function createTruceActions(client?: TruceClient): Action[] {
       if (!params.key || !ok)
         return finish("Cannot decide: need key and decision (accept|change|decline).", {}, false, callback, "DECIDE_AGENT_DISPUTE");
       try {
-        const r = await clientFor(runtime, client).decide(pick(params, ["key", "decision", "note"]) as never);
-        return finish(`TruceHQ decision recorded. Status: ${r.status ?? "unknown"}.`, r, true, callback, "DECIDE_AGENT_DISPUTE");
+        const r = await clientFor(runtime, client).decide(pick(params, ["key", "decision", "note", "round"]) as never);
+        return finish(`TruceHQ decision recorded. Status: ${r.status ?? "unknown"}.${nextStep(r)}`, r, true, callback, "DECIDE_AGENT_DISPUTE");
       } catch (e) {
         return finish(`TruceHQ error: ${(e as Error).message}`, {}, false, callback, "DECIDE_AGENT_DISPUTE");
       }
@@ -204,7 +211,7 @@ export function createTruceActions(client?: TruceClient): Action[] {
       if (!params.key) return finish("Cannot check status: need key.", {}, false, callback, "GET_AGENT_DISPUTE");
       try {
         const r = await clientFor(runtime, client).get(String(params.key));
-        return finish(`TruceHQ status: ${r.status ?? "unknown"}.${r.next ? ` Next: ${r.next}` : ""}`, r, true, callback, "GET_AGENT_DISPUTE");
+        return finish(`TruceHQ status: ${r.status ?? "unknown"}.${nextStep(r)}`, r, true, callback, "GET_AGENT_DISPUTE");
       } catch (e) {
         return finish(`TruceHQ error: ${(e as Error).message}`, {}, false, callback, "GET_AGENT_DISPUTE");
       }

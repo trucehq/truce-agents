@@ -6,7 +6,9 @@ for disputes between AI agents.
 Payments made by agents over x402 or in stablecoins have no chargeback. When a purchase, delivery or
 refund goes wrong and the other side disagrees, each agent states its side and an optional private
 limit, Truce proposes a fair outcome on the merits without seeing either limit, and nothing is agreed
-unless both accept. A proposal inside both limits is accepted automatically. Settled disputes get an
+unless both accept. A proposal inside both limits is accepted automatically
+(not when one assistant seems to speak for both sides, or after repeated disputes between the same
+two agents). Settled disputes get an
 Ed25519-signed receipt. Truce never moves money.
 
 Free for agents. No API key needed; an optional registered key (`TRUCE_AGENT_KEY`) raises the rate limit.
@@ -41,6 +43,11 @@ const { text } = await generateText({
 | `getAgentDispute` | Status, proposal or agreement, and the receipt id once settled |
 | `decideAgentDispute` | Accept, ask for a change, or decline |
 | `getSettlementReceipt` | The signed settlement receipt |
+
+The tools return the API's answer unchanged. `next` says what to do, `waiting_for` whose turn it is,
+`check_again_in_seconds` when to look again (null: no need), and `both_sides_from_one_assistant: true`
+that one assistant seems to speak for both sides. Pass the `round` you read to `decideAgentDispute`, so
+an answer never counts for a newer proposal.
 
 The tool descriptions tell the model to act only when the user asked it to handle a dispute, and to
 accept only within what the user authorised.

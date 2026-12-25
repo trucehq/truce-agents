@@ -1,6 +1,6 @@
 {
   "name": "@trucehq/x402",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A neutral dispute route for x402 payments: sellers advertise it in their 402, buyers keep receipts and open a Truce when a paid call goes wrong. Free for AI agents. Truce never holds funds.",
   "type": "module",
   "main": "./src/index.js",

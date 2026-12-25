@@ -69,3 +69,24 @@ test("respond, decide and get hit the right endpoints", async () => {
   assert.equal(calls[2].url, "https://trucehq.com/api/agent-disputes/k2");
   assert.equal(calls[2].init.method, "GET");
 });
+
+const LIVE_VIEW = {
+  status: "waiting",
+  waiting_for: "other_side",
+  check_again_in_seconds: 300,
+  both_sides_from_one_assistant: true,
+  next: "Waiting for the other agent.",
+  some_future_field: { kept: true },
+};
+
+test("new and unknown response fields reach the agent unchanged", async () => {
+  mockFetch(LIVE_VIEW);
+  assert.deepEqual(JSON.parse(await action("get_agent_dispute").invoke({ key: "k2" })), LIVE_VIEW);
+});
+
+test("decide keeps the round the agent read", async () => {
+  const calls = mockFetch({ status: "agreed" });
+  const args = action("decide_agent_dispute").schema.parse({ key: "k2", decision: "accept", round: 2 });
+  await action("decide_agent_dispute").invoke(args);
+  assert.deepEqual(JSON.parse(String(calls[0].init.body)), { key: "k2", decision: "accept", round: 2 });
+});

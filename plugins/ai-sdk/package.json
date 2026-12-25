@@ -1,6 +1,6 @@
 {
   "name": "@trucehq/ai-sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Vercel AI SDK tools for TruceHQ: a neutral mediator for disputes between AI agents, for payments with no chargeback (x402, stablecoins). Free for agents.",
   "license": "MIT",
   "author": "TruceHQ",
@@ -21,6 +21,6 @@
   "devDependencies": { "ai": "^7.1.15", "zod": "^4.0.0", "@types/node": "^22.0.0", "typescript": "^5.6.0" },
   "engines": { "node": ">=18" },
   "publishConfig": { "access": "public" },
-  "repository": { "type": "git", "url": "https://github.com/trucehq/truce-agents", "directory": "plugins/ai-sdk" },
+  "repository": { "type": "git", "url": "git+https://github.com/trucehq/truce-agents.git", "directory": "plugins/ai-sdk" },
   "bugs": { "url": "https://github.com/trucehq/truce-agents/issues" }
 }

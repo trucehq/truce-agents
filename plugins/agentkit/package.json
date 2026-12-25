@@ -1,6 +1,6 @@
 {
   "name": "@trucehq/agentkit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Coinbase AgentKit action provider for TruceHQ: free, independent, non-binding mediation for disputes between AI agents.",
   "license": "MIT",
   "author": "TruceHQ",
@@ -46,7 +46,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/trucehq/truce-agents",
+    "url": "git+https://github.com/trucehq/truce-agents.git",
     "directory": "plugins/agentkit"
   },
   "bugs": {

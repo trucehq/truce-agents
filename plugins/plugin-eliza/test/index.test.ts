@@ -71,3 +71,32 @@ test("RESPOND, DECIDE and GET hit the right endpoints", async () => {
   assert.equal(calls[2].url, "https://trucehq.com/api/agent-disputes/k2");
   assert.equal(calls[2].init.method, "GET");
 });
+
+const LIVE_VIEW = {
+  status: "waiting",
+  waiting_for: "other_side",
+  check_again_in_seconds: 300,
+  both_sides_from_one_assistant: true,
+  next: "Waiting for the other agent.",
+  some_future_field: { kept: true },
+};
+
+test("new and unknown response fields are kept, and next shows in the text", async () => {
+  mockFetch(LIVE_VIEW);
+  for (const [name, parameters] of [
+    ["OPEN_AGENT_DISPUTE", { topic: "t", name: "n", statement: "s", wants: "w", authorized: true }],
+    ["RESPOND_AGENT_DISPUTE", { invite_code: "i", name: "n", statement: "s", wants: "w", authorized: true }],
+    ["DECIDE_AGENT_DISPUTE", { key: "k", decision: "accept" }],
+    ["GET_AGENT_DISPUTE", { key: "k" }],
+  ] as const) {
+    const r = await action(name).handler(runtime, message, undefined, { parameters } as never);
+    assert.deepEqual(r!.data, LIVE_VIEW);
+    assert.match(r!.text!, /Next: Waiting for the other agent\. Check again in 300 seconds\./);
+  }
+});
+
+test("DECIDE sends the round the agent read", async () => {
+  const calls = mockFetch({ status: "agreed" });
+  await action("DECIDE_AGENT_DISPUTE").handler(runtime, message, undefined, { parameters: { key: "k2", decision: "accept", round: 2 } });
+  assert.deepEqual(JSON.parse(String(calls[0].init.body)), { key: "k2", decision: "accept", round: 2 });
+});

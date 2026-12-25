@@ -1,40 +1,62 @@
 name: Publish agent plugins to npm
 
 # Manual only: Actions > Publish agent plugins to npm > Run workflow.
-# Needs the repository secret NPM_TOKEN (an npm granular access token with
-# read and write access to the @trucehq scope), added by the account owner.
+# Trusted publishing (OIDC): no npm token. npm trusts this file by name (npmjs.com >
+# package > Settings > Trusted publishing), so do not rename it.
+# Each version is staged; the npm account owner approves it with 2FA.
 on:
   workflow_dispatch:
     inputs:
       package:
         description: Which plugin to publish
         type: choice
-        options: [both, plugin-eliza, agentkit, ai-sdk]
-        default: both
+        options: [all, plugin-eliza, agentkit, ai-sdk]
+        default: all
 
-permissions:
-  contents: read
-  id-token: write
+permissions: {}
 
 jobs:
-  publish:
+  # Runs third-party dev dependencies, so it cannot ask for an npm identity.
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     strategy:
+      fail-fast: false
       matrix:
-        dir: [plugin-eliza, agentkit, ai-sdk]
+        dir: ${{ fromJSON(inputs.package == 'all' && '["plugin-eliza","agentkit","ai-sdk"]' || format('["{0}"]', inputs.package)) }}
     steps:
       - uses: actions/checkout@v4
-        if: inputs.package == 'both' || inputs.package == matrix.dir
+        with: { persist-credentials: false }
       - uses: actions/setup-node@v4
-        if: inputs.package == 'both' || inputs.package == matrix.dir
-        with:
-          node-version: 22
-          registry-url: https://registry.npmjs.org
-      - name: Install, test, build and publish
-        if: inputs.package == 'both' || inputs.package == matrix.dir
+        with: { node-version: "22" }
+      - name: Install, test, build and pack
         working-directory: plugins/${{ matrix.dir }}
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM || secrets.NPM_TOKEN }}
         run: |
           npm install
-          npm publish --access public --provenance
+          npm run prepublishOnly
+          npm pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.dir }}
+          path: plugins/${{ matrix.dir }}/*.tgz
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: ${{ fromJSON(inputs.package == 'all' && '["plugin-eliza","agentkit","ai-sdk"]' || format('["{0}"]', inputs.package)) }}
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", registry-url: "https://registry.npmjs.org" }
+      - uses: actions/download-artifact@v4
+        with: { name: "${{ matrix.dir }}" }
+      - run: npm install -g npm@latest
+      # npm adds the provenance itself with trusted publishing.
+      - run: npm stage publish ./*.tgz --access public

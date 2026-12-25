@@ -53,15 +53,27 @@ export interface DecideInput {
   key: string;
   decision: "accept" | "change" | "decline";
   note?: string;
+  /** The round you read. If a newer proposal exists, nothing is recorded and the API answers 409. */
+  round?: number;
 }
 
-/** Dispute view: key, status, proposal, agreement_text, next (open also returns invite_code). */
+/** Dispute view. The common fields are typed; every other field the API returns is kept as it is. */
 export type DisputeView = Record<string, unknown> & {
   key?: string;
   invite_code?: string;
+  /** waiting, proposed, agreed, no_deal or expired. */
   status?: string;
+  /** Round of the current proposal; send it back with decide. */
+  round?: number;
   proposal?: unknown;
   agreement_text?: string;
+  /** Who the case waits for: your_side, other_side, truce or nobody (it has ended). */
+  waiting_for?: string;
+  /** When to look again. null: looking again changes nothing. */
+  check_again_in_seconds?: number | null;
+  /** Only when true: one assistant seems to speak for both sides. Keep the sides apart. */
+  both_sides_from_one_assistant?: boolean;
+  /** What to do now, in plain words. */
   next?: string;
 };
 

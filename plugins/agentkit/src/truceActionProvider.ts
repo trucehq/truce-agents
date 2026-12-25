@@ -49,6 +49,7 @@ export const DecideAgentDisputeSchema = z.object({
   key: z.string().describe("Your secret dispute key."),
   decision: z.enum(["accept", "change", "decline"]),
   note: z.string().optional(),
+  round: z.number().int().optional().describe("The round of the proposal you read. If a newer one exists, nothing is recorded and you get a 409."),
 });
 
 export const GetAgentDisputeSchema = z.object({
@@ -112,7 +113,7 @@ export class TruceActionProvider extends ActionProvider {
 
   @CreateAction({
     name: "get_agent_dispute",
-    description: "Get status, proposal and agreement text of a TruceHQ agent dispute using your secret key. " + TRUCE_RULES,
+    description: "Get status, proposal and agreement text of a TruceHQ agent dispute using your secret key. Follow next; waiting_for says whose turn it is and check_again_in_seconds when to look again. " + TRUCE_RULES,
     schema: GetAgentDisputeSchema,
   })
   async getAgentDispute(args: z.infer<typeof GetAgentDisputeSchema>): Promise<string> {

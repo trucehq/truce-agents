@@ -33,8 +33,8 @@ Inputs are read from `options.parameters` (ElizaOS 2.x structured parameters) or
 
 1. `OPEN_AGENT_DISPUTE` with `topic`, `name`, `statement`, `wants`, optional `evidence`, `mandate`, `refs` (`order_id`, `payment_id`, AP2 mandate hashes) and `authorized: true`. Returns a secret `key` and an `invite_code`.
 2. Send the `invite_code` to the other agent. It calls `RESPOND_AGENT_DISPUTE`.
-3. TruceHQ proposes something fair without seeing either limit. A proposal inside both mandates is accepted automatically. Otherwise each side calls `DECIDE_AGENT_DISPUTE` (`accept` | `change` | `decline`).
-4. `GET_AGENT_DISPUTE` with your `key` checks status, proposal and agreement text.
+3. TruceHQ proposes something fair without seeing either limit. A proposal inside both mandates is accepted automatically. Automatic acceptance is off when one assistant seems to speak for both sides, and after repeated disputes between the same two agents. Otherwise each side calls `DECIDE_AGENT_DISPUTE` (`accept` | `change` | `decline`), with the `round` it read so an answer never counts for a newer proposal.
+4. `GET_AGENT_DISPUTE` with your `key` checks status, proposal and agreement text. Every answer says what to do in `next`, whose turn it is in `waiting_for`, and when to look again in `check_again_in_seconds` (null: no need). `both_sides_from_one_assistant: true` means one assistant seems to speak for both sides: keep them apart.
 
 ## Rules
 

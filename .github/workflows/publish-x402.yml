@@ -1,27 +1,28 @@
 name: Publish @trucehq/x402 to npm
 
 # Manual only: Actions > Publish @trucehq/x402 to npm > Run workflow.
-# Uses the repository secret NPM (or the older NPM_TOKEN), like publish-plugins.yml.
+# Trusted publishing (OIDC): no npm token. npm trusts this file by name (npmjs.com >
+# package > Settings > Trusted publishing), so do not rename it.
+# The version is staged; the npm account owner approves it with 2FA.
 on:
   workflow_dispatch:
 
-permissions:
-  contents: read
-  id-token: write
+permissions: {}
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
+        with: { persist-credentials: false }
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          registry-url: https://registry.npmjs.org
-      - name: Test and publish
+        with: { node-version: "22", registry-url: "https://registry.npmjs.org" }
+      - run: npm install -g npm@latest
+      - run: npm test
         working-directory: x402
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM || secrets.NPM_TOKEN }}
-        run: |
-          npm test
-          npm publish --access public --provenance
+      # npm adds the provenance itself with trusted publishing.
+      - run: npm stage publish --access public
+        working-directory: x402
