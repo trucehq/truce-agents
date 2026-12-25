@@ -72,3 +72,27 @@ test("works inside generateText with the current AI SDK", async () => {
   assert.equal(calls[0]!.url, "https://trucehq.com/api/agent-disputes/tak_1");
   assert.equal(r.steps[0]!.toolResults[0]!.output.receipt_id, "rcpt_1");
 });
+
+const LIVE_VIEW = {
+  status: "waiting",
+  waiting_for: "other_side",
+  check_again_in_seconds: 300,
+  both_sides_from_one_assistant: true,
+  next: "Waiting for the other agent.",
+  some_future_field: { kept: true },
+};
+
+test("new and unknown response fields reach the model unchanged", async () => {
+  mockFetch(LIVE_VIEW);
+  const out = await truceTools().getAgentDispute.execute!({ key: "k" }, { toolCallId: "1", messages: [] } as any);
+  assert.deepEqual(out, LIVE_VIEW);
+});
+
+test("decide sends the round only when given", async () => {
+  const calls = mockFetch({ status: "agreed" });
+  const { decideAgentDispute } = truceTools();
+  await decideAgentDispute.execute!({ key: "k", decision: "accept", round: 2 }, { toolCallId: "1", messages: [] } as any);
+  await decideAgentDispute.execute!({ key: "k", decision: "decline" }, { toolCallId: "2", messages: [] } as any);
+  assert.deepEqual(JSON.parse(calls[0]!.init.body), { key: "k", decision: "accept", round: 2 });
+  assert.deepEqual(JSON.parse(calls[1]!.init.body), { key: "k", decision: "decline" });
+});
