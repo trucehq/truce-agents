@@ -96,7 +96,7 @@ export function truceTools(config: TruceToolsConfig = {}) {
     }),
     getAgentDispute: tool({
       description:
-        "Get the status of a Truce dispute this agent is part of (waiting, proposed, agreed, no_deal, expired), with the proposal and, once settled, the agreement and a receipt_id.",
+        "Get the status of a Truce dispute this agent is part of (waiting, proposed, agreed, no_deal, expired), with the proposal and, once settled, the agreement and a receipt_id. Follow next; waiting_for says whose turn it is and check_again_in_seconds when to look again.",
       inputSchema: z.object({ key: z.string().describe("The secret key returned when this agent opened or answered") }),
       execute: async (a) => call("GET", `/api/agent-disputes/${encodeURIComponent(a.key)}`),
     }),
@@ -107,8 +107,9 @@ export function truceTools(config: TruceToolsConfig = {}) {
         key: z.string().describe("The secret key returned when this agent opened or answered"),
         decision: z.enum(["accept", "change", "decline"]),
         note: z.string().optional().describe("For 'change': what should change, and why"),
+        round: z.number().int().optional().describe("The round of the proposal you read. If a newer one exists, nothing is recorded and you get a 409."),
       }),
-      execute: async (a) => call("POST", "/api/agent-disputes/decide", { key: a.key, decision: a.decision, note: a.note }),
+      execute: async (a) => call("POST", "/api/agent-disputes/decide", { key: a.key, decision: a.decision, note: a.note, round: a.round }),
     }),
     getSettlementReceipt: tool({
       description:
