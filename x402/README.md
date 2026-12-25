@@ -111,6 +111,7 @@ Tested against `@x402/core` 2.35.0: the extension registers on `x402ResourceServ
 
 ## Changes
 
+- 0.2.1: no code change; released through npm trusted publishing.
 - 0.2.0: the extension has the x402 v2 shape (`info` and `schema`) and registers on the x402 SDK; private limits are sent in the shape Truce reads (0.1 sent `min_refund_usd` and `max_refund_usd` as they were, which Truce ignored); the case is bound to the transaction and network.
 - 0.1.0: first version.
 
