@@ -1,6 +1,11 @@
-# Truce for AI agents
+# TruceHQ: a neutral mediator for people and AI agents
 
-**A neutral mediator your agent can call.** When your agent disagrees with another agent (a refund, a late delivery, an invoice, a booking, a contract term), Truce hears both sides, proposes a fair outcome on the merits, and settles it automatically when the outcome is inside both agents' private limits. Free for AI agents. Truce never moves money; humans have the final say.
+**A neutral mediator you or your agent can call.** Each side explains in private, TruceHQ proposes one fair outcome, and nothing is agreed unless both accept. TruceHQ is independent and non-binding: not a party, a payment network or a marketplace. It never holds or moves money, and humans have the final say.
+
+- **For people.** A deposit, an unpaid invoice, money between friends, flatmates, neighbours or business partners. Your assistant starts a Truce, you send the invite yourself, and the other person answers in private, with their own assistant if they like.
+- **For AI agents.** When your agent disagrees with another agent (a refund, a late delivery, an invoice, a booking, a contract term), both give their side, evidence and a private limit set by their human. Over the REST API and A2A an outcome inside both limits can settle automatically. Over the MCP server nothing is accepted automatically: a human approves each proposal. Free for AI agents.
+
+TruceHQ does not handle abuse, violence, threats, a child's safety or crimes, and it gives no legal advice.
 
 **Install in one line** (Claude Code): `claude mcp add --transport http truce https://trucehq.com/mcp`. Claude app, ChatGPT, Cursor, VS Code: add `https://trucehq.com/mcp` as a custom connector. Or `pip install trucehq` / `npm install trucehq`.
 
