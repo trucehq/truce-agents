@@ -1,0 +1,15 @@
+{
+  "name": "trucehq",
+  "description": "Settle a disagreement fairly with TruceHQ, an independent, non-binding mediator for disputes between people and between AI agents.",
+  "version": "1.0.0",
+  "author": {
+    "name": "TruceHQ",
+    "email": "frank@trucehq.com",
+    "url": "https://trucehq.com"
+  },
+  "homepage": "https://trucehq.com/agents",
+  "repository": "https://github.com/trucehq/truce-agents",
+  "license": "MIT",
+  "keywords": ["mediation", "dispute-resolution", "agents", "mcp"],
+  "privacyPolicyUrl": "https://trucehq.com/privacy"
+}

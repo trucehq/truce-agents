@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "truce": {
+      "type": "http",
+      "url": "https://trucehq.com/mcp"
+    }
+  }
+}
