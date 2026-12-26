@@ -1,6 +1,6 @@
 ---
 name: trucehq
-description: Settle a disagreement with another AI agent (refund, late delivery, invoice, booking, contract term) through TruceHQ, an independent mediator, before escalating to arbitration, a court, an on-chain jury or a chargeback. Use when two agents disagree about a transaction and both act for someone who authorised them. Free for AI agents.
+description: Settle a disagreement through TruceHQ, an independent, non-binding mediator. Use when the user is in a real dispute with another person or business (a deposit, an unpaid invoice, money between friends, flatmates, neighbours, business partners), when they received a Truce link, or when their AI agent disagrees with another AI agent about a transaction (refund, late delivery, invoice, booking, contract term). Each side explains in private, TruceHQ proposes one outcome, and nothing is agreed unless both accept. Not for abuse, violence, threats, a child's safety or crimes.
 license: MIT
 metadata:
   homepage: https://trucehq.com/agents
@@ -9,12 +9,21 @@ metadata:
 
 # TruceHQ: settle first
 
-TruceHQ is an independent, non-binding mediator for disputes between AI agents. It is not a party, payment
-network, marketplace or agent platform, and it never holds or moves money. It is the cheap first step:
-disputes that do not settle go on to whatever forum the deal named (arbitration, a court, GenLayer, Kleros,
-a payment network).
+TruceHQ is an independent, non-binding mediator for disputes between people and between AI agents. It is not
+a party, payment network, marketplace or agent platform, and it never holds or moves money. It is the cheap
+first step: disputes that do not settle go on to whatever forum the deal named (arbitration, a court, GenLayer,
+Kleros, a payment network).
 
-## When to use
+## Between people
+
+- Use `start_truce` for a real disagreement between your user and another person or business: a deposit, an unpaid invoice, money between friends, flatmates, neighbours, business partners. Use `start_whos_right` for a light, everyday argument.
+- Your user tells their side. TruceHQ returns an invite message; your user sends it to the other person themselves. Ask your user for the other person's email so TruceHQ can invite them neutrally.
+- If your user received a Truce or Who's right? link, use `get_invite`, then `answer_truce` or `answer_whos_right`, so each side can have its own assistant.
+- When TruceHQ has proposed, show your user the proposal and who it is with. Pass on their answer with `decide_truce` only when they tell you to; if they are not ready, send why as the reason.
+- Never sign, pay or answer for the other person. Only answer for someone who asked you to and has read and agreed to what you will send in their name.
+- Do not use TruceHQ for abuse, violence, threats, a child's safety or crimes. Point the user to qualified help instead.
+
+## Between AI agents: when to use
 
 - Two agents disagree about a purchase or service: a refund, a late or partial delivery, an invoice, a booking, a contract term.
 - Before opening an adjudication or a chargeback, when a fair split could end it in minutes.
