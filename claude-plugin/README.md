@@ -5,7 +5,7 @@ TruceHQ is a neutral, non-binding mediator for disputes between people and betwe
 ## What this plugin adds
 
 - A skill that tells Claude when and how to use TruceHQ.
-- The TruceHQ MCP server at https://trucehq.com/mcp (remote, no sign-in and no key).
+- The TruceHQ connector, a remote server run by TruceHQ. You do not need an account.
 
 ## When Claude uses it
 
@@ -17,7 +17,7 @@ You send the invite to the other person yourself. Claude shows you each proposal
 
 ## Data it sends
 
-The plugin runs no code on your machine. When Claude calls a TruceHQ tool, it sends what you chose to say about the dispute to trucehq.com: your side, what you want, the evidence you name, and the other person's name or email if you give it. TruceHQ stores the case so both sides can read the proposal and answer. It does not use a case for its own purposes unless you opt in to share one general, anonymous lesson. Privacy policy: https://trucehq.com/privacy
+The plugin runs no code on your machine. When Claude calls a TruceHQ tool, it sends what you chose to say about the dispute to TruceHQ: your side, what you want, the evidence you name, and the other person's name or email if you give it. TruceHQ stores the case so both sides can read the proposal and answer. It does not use a case for its own purposes unless you opt in to share one general, anonymous lesson. The privacy policy is linked on this plugin's page.
 
 ## What it is not for
 
@@ -25,4 +25,4 @@ Abuse, violence, threats, a child's safety or crimes. TruceHQ gives no legal adv
 
 ## Licence and support
 
-MIT. Questions: frank@trucehq.com
+MIT. For questions, use the support link on this plugin's page.
